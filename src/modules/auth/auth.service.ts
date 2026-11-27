@@ -7,6 +7,23 @@ import { config } from "../../config/env";
 const signupUserIntoDB = async (payLoad: IUser) => {
   const { name, email, password, role } = payLoad;
   const hashPassword = await bcrypt.hash(password, 10);
+  const emailFormat = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const existingUser = await pool.query(
+    "SELECT id FROM users WHERE email = $1",
+    [email],
+  );
+
+  if (!name || !email || !password) {
+    throw new Error("Name, email, and password are required");
+  }
+
+  if (!emailFormat.test(email)) {
+    throw new Error("Invalid email format");
+  }
+
+  if (existingUser.rows.length > 0) {
+    throw new Error("Email already registered");
+  }
 
   const result = await pool.query(
     `
@@ -25,76 +42,40 @@ const loginUserIntoDB = async (payLoad: {
   password: string;
 }) => {
   const { email, password } = payLoad;
+
   const user = await pool.query(
     `
         SELECT * FROM users WHERE email=$1`,
     [email],
   );
-  if (user.rowCount == 0) {
-    throw new Error("User not found");
+  console.log(user.rows[0]);
+
+  if (user.rowCount === 0) {
+    throw new Error("Invalid cread!!");
   }
 
   const matchPassword = await bcrypt.compare(password, user.rows[0].password);
-  if (!matchPassword || !email) {
-    throw new Error("invalid email or password");
-  }
-
-  const jwtPayLoad = {
-    id: user.rows[0].id,
-    name: user.rows[0].name,
-    email: user.rows[0].email,
-    role: user.rows[0].role,
-  };
-
-  const accessToken = jwt.sign(jwtPayLoad, config.secret_key, {
-    expiresIn: "1h",
-  });
-
-  const refreshToken = jwt.sign(jwtPayLoad, config.refresh_key, {
-    expiresIn: "10d",
-  });
-
-  delete user.rows[0].password;
-
-  return { accessToken, refreshToken, user: user.rows[0] };
-};
-
-const generateAccessToken = async (token: string) => {
-  if (!token) {
-    throw new Error("Unauthorized");
-  }
-
-  const decode = jwt.verify(token as string, config.refresh_key) as JwtPayload;
-
-  const user = await pool.query(
-    `
-        SELECT * FROM users WHERE email=$1`,
-    [decode.email],
-  );
-  if (user.rowCount === 0) {
-    throw new Error("User not found");
-  }
-
-  if (!user.rows[0].is_active) {
-    throw new Error("forbidden");
+  if (!matchPassword) {
+    throw new Error("Invalid cread!!");
   }
 
   const jwtPayload = {
     id: user.rows[0].id,
-    name: user.rows[0].name,
-    email: user.rows[0].email,
+    // name: user.rows[0].name,
+    // email: user.rows[0].email,
     role: user.rows[0].role,
   };
 
   const accessToken = jwt.sign(jwtPayload, config.secret_key, {
-    expiresIn: "1h",
+    expiresIn: "1d",
   });
 
-  return { accessToken };
+  delete user.rows[0].password;
+
+  return { accessToken, user: user.rows[0] };
 };
 
 export const authService = {
   signupUserIntoDB,
   loginUserIntoDB,
-  generateAccessToken,
 };

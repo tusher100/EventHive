@@ -11,6 +11,26 @@ const signUpUser = async (req: Request, res: Response) => {
       data: result.rows[0],
     });
   } catch (error: any) {
+    if (error?.message === "Name, email, and password are required") {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+    if (error?.message === "Invalid email format") {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    if (error?.message === "Email already registered") {
+      return res.status(409).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
     res.status(500).json({
       success: false,
       message: error?.message,
@@ -22,52 +42,21 @@ const signUpUser = async (req: Request, res: Response) => {
 const loginUser = async (req: Request, res: Response) => {
   try {
     const result = await authService.loginUserIntoDB(req.body);
-    const { refreshToken } = result;
 
-    res.cookie("refreshToken", refreshToken, {
-      secure: false,
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      domain: "localhost",
-    });
     res.status(200).json({
       success: true,
-      message: "User registered successfully",
+      message: "user login successfully",
       data: result,
     });
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      message: error?.message,
-      error: error,
+      message: error?.message || "Internal Server Error",
     });
   }
 };
-
-const generateToken = async (req: Request, res: Response) => {
-  try {
-    const result = await authService.generateAccessToken(
-      req.cookies.refreshToken,
-    );
-
-    res.status(200).json({
-      success: true,
-      message: "Access token generated successfully",
-      data: result,
-    });
-  } catch (error: any) {
-    res.status(500).json({
-      success: false,
-      message: error?.message,
-      error: error,
-    });
-  }
-};
-
 
 export const authController = {
   signUpUser,
   loginUser,
-  generateToken,
 };
