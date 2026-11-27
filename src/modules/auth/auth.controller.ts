@@ -49,6 +49,12 @@ const loginUser = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: any) {
+      if (error?.message === "Invalid email or password!!") {
+      return res.status(401).json({
+        success: false,
+        message: error.message,
+      });
+    }
     res.status(500).json({
       success: false,
       message: error?.message || "Internal Server Error",
