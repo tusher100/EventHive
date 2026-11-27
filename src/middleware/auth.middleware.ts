@@ -1,0 +1,46 @@
+import { type Request, type Response, type NextFunction } from "express";
+import jwt, { type JwtPayload } from "jsonwebtoken";
+import type { Role } from "../utils/type";
+import { config } from "../config/env";
+import { pool } from "../config/db";
+
+const auth = (...roles: Role[]) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const token = req.headers.authorization;
+      console.log(token);
+      if (!token) {
+        return res.status(401).json({
+          success: false,
+          message: "missing/invalid token",
+        });
+      }
+
+      const decode = jwt.verify(
+        token as string,
+        config.secret_key,
+      ) as JwtPayload;
+      console.log("Decoded JWT:", decode);
+
+      const userResult = await pool.query(
+        `
+        SELECT * FROM users WHERE id=$1`,
+        [decode.id],
+      );
+      const user = userResult.rows[0];
+
+      if (roles.length > 0 && !roles.includes(user.role)) {
+        return res.status(403).json({
+          success: false,
+          message: "caller is not an organizer",
+        });
+      }
+
+      req.user = decode;
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+};
+export default auth;
