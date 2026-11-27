@@ -1,16 +1,13 @@
-import express from "express";
 import { config } from "./config/env";
 import { initDB } from "./config/db";
+import app from "./app";
 
-const app = express()
-const port = config.port
+const main = async () => {
+  const port = config.port;
 
-app.get('/', (req, res) => {
-  res.send('Hello World!')
-})
+  initDB();
 
- initDB();
-
-app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`)
-})
+  app.listen(port, () => {
+    console.log(`EventHive listening on port ${port}`);
+  });
+};
