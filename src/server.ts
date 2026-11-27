@@ -11,3 +11,6 @@ const main = async () => {
     console.log(`EventHive listening on port ${port}`);
   });
 };
+
+
+main()
