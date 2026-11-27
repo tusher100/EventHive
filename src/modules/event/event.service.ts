@@ -1,6 +1,7 @@
 import { pool } from "../../config/db";
+import type { IEvent } from "./event.interface";
 
-const createEventIntoDB = async (payLoad: any) => {
+const createEventIntoDB = async (payLoad: IEvent) => {
   const {
     title,
     description,
@@ -20,6 +21,35 @@ const createEventIntoDB = async (payLoad: any) => {
     `,
     [organizer_id],
   );
+
+  if (
+    !title ||
+    !description ||
+    !category ||
+    !date ||
+    !location ||
+    !total_seats ||
+    !available_seats ||
+    !price ||
+    !organizer_id
+  ) {
+    throw new Error("Fill up all required filed");
+  }
+  if (typeof total_seats !== "number" || total_seats < 0) {
+    throw new Error("Total seat must be a number or greater then zero");
+  }
+
+  if (
+    typeof available_seats !== "number" ||
+    available_seats < 0 ||
+    available_seats > total_seats
+  ) {
+    throw new Error("Available seats must be between 0 and total_seats");
+  }
+
+  if (typeof price !== "number" || price <= 0) {
+    throw new Error("Price must be a number or greater then zero");
+  }
 
   if (organizer.rowCount === 0) {
     throw new Error("Organizer  does not exist");

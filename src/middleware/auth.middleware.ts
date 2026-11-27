@@ -8,7 +8,6 @@ const auth = (...roles: Role[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const token = req.headers.authorization;
-      console.log(token);
       if (!token) {
         return res.status(401).json({
           success: false,
@@ -16,11 +15,15 @@ const auth = (...roles: Role[]) => {
         });
       }
 
-      const decode = jwt.verify(
-        token as string,
-        config.secret_key,
-      ) as JwtPayload;
-      console.log("Decoded JWT:", decode);
+      let decode: JwtPayload;
+      try {
+        decode = jwt.verify(token, config.secret_key) as JwtPayload;
+      } catch (err) {
+        return res.status(401).json({
+          success: false,
+          message: "missing/invalid token",
+        });
+      }
 
       const userResult = await pool.query(
         `

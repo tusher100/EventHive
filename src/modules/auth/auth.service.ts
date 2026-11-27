@@ -27,7 +27,7 @@ const signupUserIntoDB = async (payLoad: IUser) => {
 
   const result = await pool.query(
     `
-        INSERT INTO users (name, email, password, role) VALUES($1, $2,$3, COALESCE($4, 'role')) RETURNING *
+        INSERT INTO users (name, email, password, role) VALUES($1, $2,$3, COALESCE($4, 'attendee')) RETURNING *
         `,
     [name, email, hashPassword, role],
   );
