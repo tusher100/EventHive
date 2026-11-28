@@ -74,7 +74,7 @@ const createEventIntoDB = async (payLoad: IEvent) => {
   return result;
 };
 
-const getAllEvents = async (search: string) => {
+const getAllEventsFromDB = async (search: string) => {
   let sql = "SELECT * FROM events ORDER BY created_at DESC";
   let params: any[] = [];
   if (search) {
@@ -88,7 +88,36 @@ const getAllEvents = async (search: string) => {
   return result.rows;
 };
 
+const getSingleEventFromDB = async (id: string) => {
+
+    if (!id || isNaN(Number(id))) {
+    throw new Error("Invalid id");
+  }
+
+  const result = await pool.query(
+    `SELECT * FROM events WHERE id=$1`,
+    [id],
+  );
+
+  if (result.rowCount === 0) {
+    throw new Error("Event not found");
+  }
+
+  const organizer = await pool.query(
+    `SELECT id, name, email FROM users WHERE id=$1`,
+    [result.rows[0].organizer_id],
+  );
+
+  result.rows[0].organizer = organizer.rows;
+
+  return result;
+};
+
+
+
+
 export const eventService = {
   createEventIntoDB,
-  getAllEvents,
+  getAllEventsFromDB,
+  getSingleEventFromDB
 };
