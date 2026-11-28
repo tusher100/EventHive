@@ -16,9 +16,9 @@ const createEvent = async (req: Request, res: Response) => {
     if (
       error?.message === "Fill up all required filed" ||
       error?.message === "Total seat must be a number or greater then zero" ||
-      error?.message ==="Available seats must be between 0 and total_seats" ||
-      error?.message ==="Price must be a number or greater then zero" ||
-      error?.message ==="Organizer  does not exist"
+      error?.message === "Available seats must be between 0 and total_seats" ||
+      error?.message === "Price must be a number or greater then zero" ||
+      error?.message === "Organizer  does not exist"
     ) {
       return res.status(400).json({
         success: false,
@@ -33,6 +33,24 @@ const createEvent = async (req: Request, res: Response) => {
   }
 };
 
+const getEvents = async (req: Request, res: Response) => {
+  try {
+    const result = await eventService.getAllEvents(req.query.search as string);
+    res.status(200).json({
+      success: true,
+      message: "Events retrieved successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+};
+
 export const eventController = {
   createEvent,
+  getEvents
 };
