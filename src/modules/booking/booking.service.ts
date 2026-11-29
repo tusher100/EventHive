@@ -1,6 +1,7 @@
 import { pool } from "../../config/db";
+import type { IBooking } from "./booking.interface";
 
-const createBookingIntoDB = async (payload: any) => {
+const createBookingIntoDB = async (payload: IBooking) => {
   const { event_id, attendee_id, tickets_booked } = payload;
 
   if (!event_id || !tickets_booked || tickets_booked <= 0) {
