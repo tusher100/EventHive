@@ -84,8 +84,57 @@ const getSingleEvent = async (req: Request, res: Response) => {
   }
 };
 
+const updateEvent = async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id;
+    const userId = req.user?.id;
+
+    const result = await eventService.updateEventFromDB(
+      id as string,
+      userId,
+      req.body,
+    );
+    res.status(200).json({
+      success: true,
+      message: "Event updated successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    if (
+      error?.message === "Invalid id" ||
+      error?.message === "At least one updatable field is required" ||
+      error?.message === "Total seats must be a number greater than zero" ||
+      error?.message === "Price must be a number 0 or greater" ||
+      error?.message === "total_seats cannot be below tickets already sold"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: error?.message,
+      });
+    }
+    if (error?.message === "Not the owner") {
+      return res.status(403).json({
+        success: false,
+        message: error?.message,
+      });
+    }
+    if (error?.message === "Event not found") {
+      return res.status(404).json({
+        success: false,
+        message: error?.message,
+      });
+    }
+    res.status(500).json({
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+};
+
 export const eventController = {
   createEvent,
   getEvents,
   getSingleEvent,
+  updateEvent,
 };

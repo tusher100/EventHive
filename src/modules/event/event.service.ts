@@ -89,15 +89,11 @@ const getAllEventsFromDB = async (search: string) => {
 };
 
 const getSingleEventFromDB = async (id: string) => {
-
-    if (!id || isNaN(Number(id))) {
+  if (!id || isNaN(Number(id))) {
     throw new Error("Invalid id");
   }
 
-  const result = await pool.query(
-    `SELECT * FROM events WHERE id=$1`,
-    [id],
-  );
+  const result = await pool.query(`SELECT * FROM events WHERE id=$1`, [id]);
 
   if (result.rowCount === 0) {
     throw new Error("Event not found");
@@ -113,11 +109,80 @@ const getSingleEventFromDB = async (id: string) => {
   return result;
 };
 
+const updateEventFromDB = async (id: string, userId: number, payLoad: Partial<IEvent>) => {
+  const { title, description, category, date, location, total_seats, price } =
+    payLoad;
 
+  if (!id || isNaN(Number(id))) {
+    throw new Error("Invalid id");
+  }
 
+  if (
+    title === undefined &&
+    description === undefined &&
+    category === undefined &&
+    date === undefined &&
+    location === undefined &&
+    total_seats === undefined &&
+    price === undefined
+  ) {
+    throw new Error("At least one updatable field is required");
+  }
+
+  if (
+    total_seats !== undefined &&
+    (typeof total_seats !== "number" || total_seats <= 0)
+  ) {
+    throw new Error("Total seats must be a number greater than zero");
+  }
+  if (price !== undefined && (typeof price !== "number" || price < 0)) {
+    throw new Error("Price must be a number 0 or greater");
+  }
+
+  const eventResult = await pool.query(`SELECT * FROM events WHERE id=$1`, [
+    id,
+  ]);
+  if (eventResult.rowCount === 0) {
+    throw new Error("Event not found");
+  }
+
+  const event = eventResult.rows[0];
+    if (event.organizer_id !== userId) {
+    throw new Error("Not the owner");
+  }
+
+    //TODO: Seat Adjustment after T3
+
+  const result = await pool.query(
+    `
+        UPDATE events SET
+        title = COALESCE($1, title),
+        description = COALESCE($2, description),
+        category = COALESCE($3, category),
+        date = COALESCE($4, date),
+        location = COALESCE($5, location),
+        total_seats = COALESCE($6, total_seats),
+        price = COALESCE($7, price)
+        WHERE id = $8 RETURNING *
+        `,
+    [
+      title ?? null,
+      description ?? null,
+      category ?? null,
+      date ?? null,
+      location ?? null,
+      total_seats ?? null,
+      price ?? null,
+      id,
+    ],
+  );
+
+  return result.rows[0];
+};
 
 export const eventService = {
   createEventIntoDB,
   getAllEventsFromDB,
-  getSingleEventFromDB
+  getSingleEventFromDB,
+  updateEventFromDB,
 };
