@@ -30,8 +30,8 @@ const createBookingIntoDB = async (payload: IBooking) => {
     throw new Error("Cannot book tickets for a past event");
   }
 
-  await pool.query(
-    `UPDATE events SET available_seats = available_seats - $1 WHERE id = $2`,
+   await pool.query(
+    `UPDATE events SET available_seats = available_seats - $1, updated_at = NOW() WHERE id = $2`,
     [tickets_booked, event_id],
   );
 
@@ -61,7 +61,7 @@ const getBookingFromDB = async (userId: number) => {
       [booking.event_id],
     );
 
-    const event = eventResult.rows;
+    const event = eventResult.rows[0];
 
     result.push({
       id: booking.id,
@@ -113,9 +113,9 @@ const cancelBookingFromDB = async (bookingId: string, userId: number) => {
     throw new Error("Cannot cancel a booking after the event has started");
   }
 
-  await pool.query(
+ await pool.query(
     `UPDATE events 
-SET available_seats = LEAST(total_seats, available_seats + $1) 
+SET available_seats = LEAST(total_seats, available_seats + $1), updated_at = NOW()
 WHERE id = $2
 `,
     [booking.tickets_booked, booking.event_id],
@@ -129,7 +129,7 @@ WHERE id = $2
     [bookingId],
   );
 
-  return updatedBooking.rows;
+  return updatedBooking.rows[0];
 };
 
 export const bookingService = {
