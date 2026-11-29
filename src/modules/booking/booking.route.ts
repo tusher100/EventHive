@@ -12,5 +12,6 @@ router.post(
   bookingController.creatBooking,
 );
 
+router.get("/bookings", authMiddleware(), bookingController.getBookings);
 
 export const bookingRoute = router;

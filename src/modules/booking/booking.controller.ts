@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { bookingService } from "./booking.service";
+import { eventService } from "../event/event.service";
 
 const creatBooking = async (req: Request, res: Response) => {
   try {
@@ -45,6 +46,25 @@ const creatBooking = async (req: Request, res: Response) => {
   }
 };
 
+const getBookings = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    const result = await bookingService.getBookingFromDB(userId);
+
+    res.status(200).json({
+      success: true,
+      message: "Bookings retrieved successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+};
 export const bookingController = {
   creatBooking,
+  getBookings,
 };

@@ -47,6 +47,37 @@ const createBookingIntoDB = async (payload: IBooking) => {
   return result;
 };
 
+const getBookingFromDB = async (userId: number) => {
+
+    const bookingResult = await pool.query(
+    `SELECT * FROM bookings WHERE attendee_id = $1 ORDER BY created_at DESC`,
+    [userId],
+  );
+
+  const result = [];
+
+  for (const booking of bookingResult.rows) {
+    const eventResult = await pool.query(
+      `SELECT id, title, date, location FROM events WHERE id = $1`,
+      [booking.event_id],
+    );
+
+    const event = eventResult.rows;
+
+    result.push({
+      id: booking.id,
+      event: event,
+      tickets_booked: booking.tickets_booked,
+      total_price: booking.total_price,
+      status: booking.status,
+      created_at: booking.created_at,
+    });
+  }
+
+  return result;
+};
+
 export const bookingService = {
   createBookingIntoDB,
+  getBookingFromDB,
 };
