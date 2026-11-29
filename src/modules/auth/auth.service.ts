@@ -75,9 +75,12 @@ const loginUserIntoDB = async (payLoad: {
     expiresIn: "1d",
   });
 
-  delete user.rows[0].password;
-
-  return { accessToken, user: user.rows[0] };
+  return { accessToken, user: {
+      id: user.rows[0].id,
+      name: user.rows[0].name,
+      email: user.rows[0].email,
+      role: user.rows[0].role,
+    }, };
 };
 
 export const authService = {
