@@ -48,8 +48,7 @@ const createBookingIntoDB = async (payload: IBooking) => {
 };
 
 const getBookingFromDB = async (userId: number) => {
-
-    const bookingResult = await pool.query(
+  const bookingResult = await pool.query(
     `SELECT * FROM bookings WHERE attendee_id = $1 ORDER BY created_at DESC`,
     [userId],
   );
@@ -77,7 +76,64 @@ const getBookingFromDB = async (userId: number) => {
   return result;
 };
 
+const cancelBookingFromDB = async (bookingId: string, userId: number) => {
+  if (
+    !bookingId ||
+    !Number.isInteger(Number(bookingId)) ||
+    Number(bookingId) <= 0
+  ) {
+    throw new Error("Invalid booking ID");
+  }
+
+  const bookingResult = await pool.query(
+    `SELECT * FROM bookings WHERE id = $1`,
+    [bookingId],
+  );
+
+  if (bookingResult.rowCount === 0) {
+    throw new Error("Booking not found");
+  }
+
+  const booking = bookingResult.rows[0];
+
+  if (Number(booking.attendee_id) !== Number(userId)) {
+    throw new Error("You are not authorized to cancel this booking");
+  }
+
+  if (booking.status === "cancelled") {
+    throw new Error("Booking is already cancelled");
+  }
+
+  const eventResult = await pool.query(`SELECT * FROM events WHERE id = $1`, [
+    booking.event_id,
+  ]);
+  const event = eventResult.rows[0];
+
+  if (event && new Date(event.date) < new Date()) {
+    throw new Error("Cannot cancel a booking after the event has started");
+  }
+
+  await pool.query(
+    `UPDATE events 
+SET available_seats = LEAST(total_seats, available_seats + $1) 
+WHERE id = $2
+`,
+    [booking.tickets_booked, booking.event_id],
+  );
+
+  const updatedBooking = await pool.query(
+    `UPDATE bookings 
+     SET status = 'cancelled', updated_at = NOW() 
+     WHERE id = $1 
+     RETURNING *`,
+    [bookingId],
+  );
+
+  return updatedBooking.rows;
+};
+
 export const bookingService = {
   createBookingIntoDB,
   getBookingFromDB,
+  cancelBookingFromDB,
 };
