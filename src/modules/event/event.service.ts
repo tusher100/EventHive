@@ -109,7 +109,11 @@ const getSingleEventFromDB = async (id: string) => {
   return result;
 };
 
-const updateEventFromDB = async (id: string, userId: number, payLoad: Partial<IEvent>) => {
+const updateEventFromDB = async (
+  id: string,
+  userId: number,
+  payLoad: Partial<IEvent>,
+) => {
   const { title, description, category, date, location, total_seats, price } =
     payLoad;
 
@@ -147,11 +151,11 @@ const updateEventFromDB = async (id: string, userId: number, payLoad: Partial<IE
   }
 
   const event = eventResult.rows[0];
-    if (event.organizer_id !== userId) {
+  if (event.organizer_id !== userId) {
     throw new Error("Not the owner");
   }
 
-    //TODO: Seat Adjustment after T3
+  //TODO: Seat Adjustment after T3
 
   const result = await pool.query(
     `
@@ -176,8 +180,32 @@ const updateEventFromDB = async (id: string, userId: number, payLoad: Partial<IE
       id,
     ],
   );
-
   return result.rows[0];
+};
+
+const deleteEventFromDB = async (id: string, userId: number) => {
+  const eventResult = await pool.query(`SELECT * FROM events WHERE id=$1`, [
+    id,
+  ]);
+  if (eventResult.rowCount === 0) {
+    throw new Error("Event not found");
+  }
+
+  const event = eventResult.rows[0];
+  if (event.organizer_id !== userId) {
+    throw new Error("Not the owner");
+  }
+//TODO: bookings with status confirmed after table 3
+  const result = await pool.query(
+    `
+          DELETE FROM events
+         WHERE id = $1;
+            
+            `,
+    [id],
+  );
+
+  return result;
 };
 
 export const eventService = {
@@ -185,4 +213,5 @@ export const eventService = {
   getAllEventsFromDB,
   getSingleEventFromDB,
   updateEventFromDB,
+  deleteEventFromDB,
 };

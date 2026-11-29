@@ -15,5 +15,6 @@ router.post(
 router.get("/events", eventController.getEvents);
 router.get('/events/:id', eventController.getSingleEvent);
 router.patch('/events/:id', authMiddleware(USER_ROLE.organizer), eventController.updateEvent)
+router.delete('/events/:id', authMiddleware(USER_ROLE.organizer), eventController.deleteEvent)
 
 export const eventRoute = router;
