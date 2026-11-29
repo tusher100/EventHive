@@ -40,6 +40,7 @@ const auth = (...roles: Role[]) => {
       }
 
       req.user = decode;
+      req.user = user;
       next();
     } catch (error) {
       next(error);

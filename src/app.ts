@@ -1,6 +1,7 @@
 import express, { type Application } from "express";
 import { authRouter } from "./modules/auth/auth.route";
 import { eventRoute } from "./modules/event/event.route";
+import { bookingRoute } from "./modules/booking/booking.route";
 
 const app: Application = express();
 
@@ -11,7 +12,8 @@ app.get("/", (req, res) => {
   res.send("Hello World! This is root route");
 });
 
-app.use("/api/v1/auth", authRouter)
-app.use("/api/v1", eventRoute)
+app.use("/api/v1/auth", authRouter);
+app.use("/api/v1", eventRoute);
+app.use("/api/v1", bookingRoute);
 
 export default app;
