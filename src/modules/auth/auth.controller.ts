@@ -43,10 +43,16 @@ const loginUser = async (req: Request, res: Response) => {
 
     res.status(200).json({
       success: true,
-      message: "Login successfully",
+      message: "Login successful",
       data: result,
     });
   } catch (error: any) {
+       if (error?.message === "Email and password are required") {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
     if (error?.message === "Invalid email or password!!") {
       return res.status(401).json({
         success: false,

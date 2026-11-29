@@ -20,8 +20,7 @@ const signupUserIntoDB = async (payLoad: IUser) => {
     throw new Error("Invalid email format");
   }
 
-
-    if (role && role !== "attendee" && role !== "organizer") {
+  if (role && role !== "attendee" && role !== "organizer") {
     throw new Error("Role must be attendee or organizer");
   }
 
@@ -30,7 +29,6 @@ const signupUserIntoDB = async (payLoad: IUser) => {
   }
 
   const hashPassword = await bcrypt.hash(password, 10);
-
 
   const result = await pool.query(
     `
@@ -56,10 +54,13 @@ const loginUserIntoDB = async (payLoad: {
     [email],
   );
 
-  if (user.rowCount === 0) {
-  throw new Error("Invalid email or password!!");
-}
+  if (!email || !password) {
+    throw new Error("Email and password are required");
+  }
 
+  if (user.rowCount === 0) {
+    throw new Error("Invalid email or password!!");
+  }
 
   const matchPassword = await bcrypt.compare(password, user.rows[0].password);
   if (!matchPassword) {
@@ -75,12 +76,15 @@ const loginUserIntoDB = async (payLoad: {
     expiresIn: "1d",
   });
 
-  return { accessToken, user: {
+  return {
+    token: accessToken,
+    user: {
       id: user.rows[0].id,
       name: user.rows[0].name,
       email: user.rows[0].email,
       role: user.rows[0].role,
-    }, };
+    },
+  };
 };
 
 export const authService = {

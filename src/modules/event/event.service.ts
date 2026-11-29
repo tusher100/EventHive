@@ -198,6 +198,7 @@ if (total_seats !== undefined) {
       location ?? null,
       total_seats ?? null,
       price ?? null,
+      available_seats,
       id,
     ],
   );
