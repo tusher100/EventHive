@@ -143,6 +143,12 @@ const deleteEvent = async (req: Request, res: Response) => {
       data: null,
     });
   } catch (error: any) {
+    if (error?.message === "Cannot delete event with confirmed bookings") {
+      return res.status(400).json({
+        success: false,
+        message: error?.message,
+      });
+    }
     if (error?.message === "Not the owner") {
       return res.status(403).json({
         success: false,
