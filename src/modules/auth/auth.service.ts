@@ -6,7 +6,6 @@ import { config } from "../../config/env";
 
 const signupUserIntoDB = async (payLoad: IUser) => {
   const { name, email, password, role } = payLoad;
-  const hashPassword = await bcrypt.hash(password, 10);
   const emailFormat = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const existingUser = await pool.query(
     "SELECT id FROM users WHERE email = $1",
@@ -21,9 +20,17 @@ const signupUserIntoDB = async (payLoad: IUser) => {
     throw new Error("Invalid email format");
   }
 
+
+    if (role && role !== "attendee" && role !== "organizer") {
+    throw new Error("Role must be attendee or organizer");
+  }
+
   if (existingUser.rows.length > 0) {
     throw new Error("Email already registered");
   }
+
+  const hashPassword = await bcrypt.hash(password, 10);
+
 
   const result = await pool.query(
     `

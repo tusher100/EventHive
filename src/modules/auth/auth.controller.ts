@@ -11,13 +11,11 @@ const signUpUser = async (req: Request, res: Response) => {
       data: result.rows[0],
     });
   } catch (error: any) {
-    if (error?.message === "Name, email, and password are required") {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-      });
-    }
-    if (error?.message === "Invalid email format") {
+    if (
+      error?.message === "Name, email, and password are required" ||
+      error?.message === "Role must be attendee or organizer" ||
+      error?.message === "Invalid email format"
+    ) {
       return res.status(400).json({
         success: false,
         message: error.message,
@@ -49,7 +47,7 @@ const loginUser = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: any) {
-      if (error?.message === "Invalid email or password!!") {
+    if (error?.message === "Invalid email or password!!") {
       return res.status(401).json({
         success: false,
         message: error.message,
