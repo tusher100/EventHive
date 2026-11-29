@@ -7,12 +7,16 @@ import { pool } from "../config/db";
 const auth = (...roles: Role[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const token = req.headers.authorization;
+      let token = req.headers.authorization;
       if (!token) {
         return res.status(401).json({
           success: false,
           message: "missing/invalid token",
         });
+      }
+
+      if (token.startsWith("Bearer ")) {
+        token = token.slice(7);
       }
 
       let decode: JwtPayload;
