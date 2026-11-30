@@ -1,4 +1,25 @@
+# dependencies
+node_modules/
+
+# build output (tsup)
+dist/
+
+# environment variables (keep .env.example)
 .env
-node_modules
-dist
-.vercel
+.env.*
+!.env.example
+
+# vercel
+.vercel/
+
+# logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/
+.idea/
