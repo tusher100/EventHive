@@ -23,3 +23,6 @@ Thumbs.db
 # editor
 .vscode/
 .idea/
+package-lock.json
+tsup.config.ts
+vercel.json
