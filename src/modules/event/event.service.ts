@@ -1,5 +1,6 @@
-import { pool } from "../../config/db";
-import type { IEvent } from "./event.interface";
+import { pool } from "../../config/db.js";
+import { IEvent } from "./event.interface.js";
+
 
 const createEventIntoDB = async (payLoad: IEvent) => {
   const {

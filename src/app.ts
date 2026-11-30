@@ -1,8 +1,8 @@
 import express, { type Application } from "express";
-import { authRouter } from "./modules/auth/auth.route";
-import { eventRoute } from "./modules/event/event.route";
-import { bookingRoute } from "./modules/booking/booking.route";
-import globaleErrorHandler from "./middleware/error.middleware";
+import { authRouter } from "./modules/auth/auth.route.js";
+import { eventRoute } from "./modules/event/event.route.js";
+import { bookingRoute } from "./modules/booking/booking.route.js";
+import globaleErrorHandler from "./middleware/error.middleware.js";
 
 const app: Application = express();
 

@@ -1,6 +1,7 @@
-import { config } from "./config/env";
-import { initDB } from "./config/db";
-import app from "./app";
+import app from "./app.js";
+import { initDB } from "./config/db.js";
+import { config } from "./config/env.js";
+
 
 const main = async () => {
   const port = config.port;

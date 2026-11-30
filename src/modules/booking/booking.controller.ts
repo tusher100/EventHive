@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { bookingService } from "./booking.service";
-import { eventService } from "../event/event.service";
+import { bookingService } from "./booking.service.js";
+import { eventService } from "../event/event.service.js";
 
 const creatBooking = async (req: Request, res: Response) => {
   try {

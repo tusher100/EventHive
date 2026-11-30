@@ -1,5 +1,5 @@
-import { pool } from "../../config/db";
-import type { IBooking } from "./booking.interface";
+import { pool } from "../../config/db.js";
+import type { IBooking } from "./booking.interface.js";
 
 const createBookingIntoDB = async (payload: IBooking) => {
   const { event_id, attendee_id, tickets_booked } = payload;

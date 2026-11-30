@@ -1,8 +1,8 @@
 import bcrypt from "bcryptjs";
-import { pool } from "../../config/db";
-import type { IUser } from "./auth.interface";
+import { pool } from "../../config/db.js";
+import type { IUser } from "./auth.interface.js";
 import jwt, { type JwtPayload } from "jsonwebtoken";
-import { config } from "../../config/env";
+import { config } from "../../config/env.js";
 
 const signupUserIntoDB = async (payLoad: IUser) => {
   const { name, email, password, role } = payLoad;
