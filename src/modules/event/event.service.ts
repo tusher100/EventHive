@@ -79,7 +79,7 @@ const getAllEventsFromDB = async (search?: string) => {
   let params: any[] = [];
   if (search && search.trim() !== "") {
     sql =
-      "SELECT * FROM events WHERE title ILIKE $1 OR description ILIKE $1 OR category ILIKE $1 OR location ILIKE $1 ORDER BY created_at DESC";
+      "SELECT * FROM events WHERE title ILIKE $1 OR description ILIKE $1 ORDER BY created_at DESC";
     params = [`%${search.trim()}%`];
   }
 

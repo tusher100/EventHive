@@ -3,7 +3,7 @@ import type { Request, Response } from "express";
 
 const createEvent = async (req: Request, res: Response) => {
   try {
-    req.body.organizer_id = req.user?.id;
+    req.body = { ...req.body, organizer_id: req.user?.id };
 
     const result = await eventService.createEventIntoDB(req.body);
 
