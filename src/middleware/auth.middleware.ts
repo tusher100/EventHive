@@ -7,7 +7,7 @@ import { pool } from "../config/db.js";
 const auth = (...roles: Role[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      let token = req.headers.authorization;
+      let token = req.headers.authorization?.trim();
       if (!token) {
         return res.status(401).json({
           success: false,
@@ -15,8 +15,15 @@ const auth = (...roles: Role[]) => {
         });
       }
 
-      if (token.startsWith("Bearer ")) {
-        token = token.slice(7);
+      if (token.toLowerCase().startsWith("bearer ")) {
+        token = token.slice(7).trim();
+      }
+
+      if (!token) {
+        return res.status(401).json({
+          success: false,
+          message: "missing/invalid token",
+        });
       }
 
       let decode: JwtPayload;
@@ -36,6 +43,13 @@ const auth = (...roles: Role[]) => {
       );
       const user = userResult.rows[0];
 
+      if (!user) {
+        return res.status(401).json({
+          success: false,
+          message: "missing/invalid token",
+        });
+      }
+
       if (roles.length > 0 && !roles.includes(user.role)) {
         return res.status(403).json({
           success: false,
@@ -43,7 +57,6 @@ const auth = (...roles: Role[]) => {
         });
       }
 
-      req.user = decode;
       req.user = user;
       next();
     } catch (error) {
