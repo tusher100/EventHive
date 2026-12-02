@@ -4,7 +4,7 @@ import { eventService } from "../event/event.service.js";
 
 const creatBooking = async (req: Request, res: Response) => {
   try {
-    req.body.attendee_id = req.user?.id;
+    req.body = { ...req.body, attendee_id: req.user?.id };
 
     const result = await bookingService.createBookingIntoDB(req.body);
     res.status(201).json({
