@@ -143,7 +143,10 @@ const deleteEvent = async (req: Request, res: Response) => {
       data: null,
     });
   } catch (error: any) {
-    if (error?.message === "Cannot delete event with confirmed bookings") {
+    if (
+      error?.message === "Invalid id" ||
+      error?.message === "Cannot delete event with confirmed bookings"
+    ) {
       return res.status(400).json({
         success: false,
         message: error?.message,
