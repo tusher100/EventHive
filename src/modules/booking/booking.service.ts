@@ -2,9 +2,16 @@ import { pool } from "../../config/db.js";
 import type { IBooking } from "./booking.interface.js";
 
 const createBookingIntoDB = async (payload: IBooking) => {
-  const { event_id, attendee_id, tickets_booked } = payload;
+  const { event_id, attendee_id, tickets_booked } = payload || {};
 
-  if (!event_id || !tickets_booked || tickets_booked <= 0) {
+  if (
+    !event_id ||
+    isNaN(Number(event_id)) ||
+    Number(event_id) <= 0 ||
+    !tickets_booked ||
+    typeof tickets_booked !== "number" ||
+    tickets_booked <= 0
+  ) {
     throw new Error("event_id and a valid tickets_booked count are required");
   }
 
@@ -22,15 +29,15 @@ const createBookingIntoDB = async (payload: IBooking) => {
   }
 
   const organizer_id = eventResult.rows[0].organizer_id;
-  if (organizer_id === attendee_id) {
+  if (Number(organizer_id) === Number(attendee_id)) {
     throw new Error("organizers cannot book their own events");
   }
 
-  if (eventResult.rows[0].date < new Date()) {
+  if (new Date(eventResult.rows[0].date) < new Date()) {
     throw new Error("Cannot book tickets for a past event");
   }
 
-   await pool.query(
+  await pool.query(
     `UPDATE events SET available_seats = available_seats - $1, updated_at = NOW() WHERE id = $2`,
     [tickets_booked, event_id],
   );
@@ -113,7 +120,7 @@ const cancelBookingFromDB = async (bookingId: string, userId: number) => {
     throw new Error("Cannot cancel a booking after the event has started");
   }
 
- await pool.query(
+  await pool.query(
     `UPDATE events 
 SET available_seats = LEAST(total_seats, available_seats + $1), updated_at = NOW()
 WHERE id = $2
